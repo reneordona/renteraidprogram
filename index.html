@@ -168,6 +168,14 @@
   .card.amber .card-icon { background: var(--amber-soft); color: #c07800; }
   .card-icon svg { width: 2.2vmin; height: 2.2vmin; }
 
+  /* Icon + heading on same row */
+  .card-header-row {
+    display: flex; align-items: center; gap: 1.3vmin;
+    flex-shrink: 0;
+  }
+  .card-header-row .card-icon { flex-shrink: 0; }
+  .card-header-row .card-heading { margin: 0; }
+
   .card-kicker {
     flex-shrink: 0;
     font-size: 1.1vmin; font-weight: 700;
@@ -185,7 +193,7 @@
 
   .card-body {
     flex: 1; min-height: 0;
-    font-size: 1.55vmin; line-height: 1.6;
+    font-size: 1.70vmin; line-height: 1.6;
     color: var(--ink-soft);
   }
 
@@ -206,7 +214,7 @@
     display: inline-block;
     padding: 0.4vmin 1.3vmin;
     border-radius: 10vmin;
-    font-size: 1.1vmin; font-weight: 600; line-height: 1.4;
+    font-size: 1.55vmin; font-weight: 600; line-height: 1.4;
   }
 
   .tag.cyan  { background: var(--cyan-soft);  color: var(--cyan-dark); }
@@ -231,7 +239,7 @@
   .apply-item .ico svg { width: 1.6vmin; height: 1.6vmin; }
 
   .apply-item .detail {
-    font-size: 1.5vmin; color: var(--ink-soft); line-height: 1.5;
+    font-size: 1.70vmin; color: var(--ink-soft); line-height: 1.5;
   }
 
   .apply-item .detail strong { font-weight: 600; color: var(--ink); }
@@ -247,7 +255,7 @@
   .inperson-header .ico { margin-top: 0; }
 
   .inperson-header strong {
-    font-size: 1.5vmin; font-weight: 600; color: var(--ink);
+    font-size: 1.70vmin; font-weight: 600; color: var(--ink);
   }
 
   .inperson-locations {
@@ -256,13 +264,14 @@
   }
 
   .inperson-loc {
-    display: flex; align-items: baseline; gap: 0.9vmin;
-    font-size: 1.4vmin; color: var(--ink-soft); line-height: 1.4;
+    display: block; align-items: baseline; gap: 0.9vmin;
+    font-size: 1.70vmin; color: var(--ink-soft); line-height: 1.4;
   }
 
   .inperson-loc .days {
     font-weight: 700; color: var(--ink);
     white-space: nowrap; flex-shrink: 0; min-width: 7vmin;
+display:block;
   }
 
   /* ===== QR SECTION ===== */
@@ -293,13 +302,13 @@
   }
 
   .qr-desc {
-    font-size: 1.5vmin; opacity: 0.88; line-height: 1.45;
+    font-size: 1.7vmin; opacity: 0.88; line-height: 1.45;
     max-width: 55vw;
   }
 
   .qr-url {
     display: inline-flex; align-items: center; gap: 0.7vmin;
-    font-size: 1.4vmin; font-weight: 700; opacity: 0.92;
+    font-size: 1.55vmin; font-weight: 700; opacity: 0.92;
   }
 
   .qr-url svg { width: 1.4vmin; height: 1.4vmin; flex-shrink: 0; }
@@ -315,7 +324,7 @@
 
   #qrcode { line-height: 0; flex-shrink: 0; }
   #qrcode canvas, #qrcode img {
-    width: 9vmin !important; height: 9vmin !important;
+    width: 12vmin !important; height: 12vmin !important;
     border-radius: 0.8vmin; display: block;
   }
 
@@ -390,14 +399,15 @@
 
       <!-- Card 1: What We Provide -->
       <div class="card cyan">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-            <polyline points="9 22 9 12 15 12 15 22"/>
-          </svg>
+        <div class="card-header-row">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <div class="card-heading">What We Provide</div>
         </div>
-        <div class="card-kicker">About the Program</div>
-        <div class="card-heading">What We Provide</div>
         <div class="card-body">
           Payments are made <strong>directly to landlords or utility companies</strong> for fast, reliable relief.<br><br>
           Participants may also be connected to <strong>food assistance, healthcare,</strong> and other essential services — support that goes beyond just rent.
@@ -411,16 +421,17 @@
 
       <!-- Card 2: Who Can Apply -->
       <div class="card green">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
+        <div class="card-header-row">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <div class="card-heading">Who Can Apply</div>
         </div>
-        <div class="card-kicker">Eligibility</div>
-        <div class="card-heading">Who Can Apply</div>
         <div class="card-body">
           You may qualify if you:
           <ul>
@@ -429,7 +440,7 @@
             <li>Experienced an <strong>emergency in the past 12 months</strong> that threatens your housing</li>
           </ul>
           <br>
-          Priority is given to <strong>seniors (55+),</strong> those facing eviction, and households impacted by income loss or federal benefit changes.
+          Priority is given to <strong>seniors (55+),</strong> those facing <strong>eviction</strong>, and households impacted by <strong>income loss</strong> or federal benefit changes.
         </div>
         <div class="tag-list">
           <span class="tag green">Seniors 55+</span>
@@ -440,16 +451,17 @@
 
       <!-- Card 3: How to Apply -->
       <div class="card amber">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
+        <div class="card-header-row">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          <div class="card-heading">3 Ways to Apply</div>
         </div>
-        <div class="card-kicker">How to Apply</div>
-        <div class="card-heading">3 Ways to Apply</div>
         <div class="apply-row">
 
           <div class="apply-item">
@@ -467,12 +479,12 @@
             </div>
             <div class="inperson-locations">
               <div class="inperson-loc">
-                <span class="days">Mon – Thu</span>
+                <span class="days">Monday – Thursday</span>
                 <span>Multi-Service Center — 1301 W. 12th St.</span>
               </div>
               <div class="inperson-loc">
                 <span class="days">Friday</span>
-                <span>Housing Authority (HACLB) — 1500 Hughes Way, Suite C-300</span>
+                <span>Housing Authority — 1500 Hughes Way, Ste C-300</span>
               </div>
             </div>
           </div>
@@ -496,7 +508,6 @@
     <!-- QR BAR -->
     <div class="qr-section">
       <div class="qr-left">
-        <div class="qr-eyebrow">Get Full Details &amp; Apply Online</div>
         <div class="qr-heading">Ready to get started?</div>
         <div class="qr-desc">Scan the QR code or visit our website to apply, view full eligibility requirements, and access the application in your preferred language.</div>
         <div class="qr-url">
