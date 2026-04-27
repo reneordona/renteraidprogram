@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Long Beach Renter Aid Program — HSB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --cyan: #05c3de;
+    --cyan-dark: #048aa0;
+    --cyan-soft: #e6f9fc;
+    --cyan-softer: #f3fcfd;
+    --paper: #fafaf7;
+    --paper-warm: #f5f3ed;
+    --ink: #1a2530;
+    --ink-soft: #4a5766;
+    --ink-muted: #5a6672; /* improved from #7a8695 — better contrast on white */
+    --rule: #e4e2db;
+    --green: #2aab74;
+    --green-soft: #e8f8f2;
+    --amber: #FFA300;
+    --amber-soft: #fff4e0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--paper);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /*
+    PIXEL BUDGET (must total exactly 1080px):
+    Header:           88px
+    Main pad top:     22px
+    Hero block:      ~104px  (headline 64 + gap 7 + subtext ~33)
+    Hero pad-bot:     16px
+    Gap (hero→cards): 16px
+    Cards:            flex:1  (~takes remaining ~670px)
+    Gap (cards→qr):   16px
+    QR bar:          ~102px  (padding 16x2 + content ~70)
+    Main pad bot:     16px
+    Footer:           46px
+    ─────────────────────
+    Total:           ~1080px
+  */
+
+  #scale-root {
+    width: 1920px;
+    height: 1080px;
+    transform-origin: top left;
+    position: absolute;
+    top: 0; left: 0;
+    background: var(--paper);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  #scale-root::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 80% 20%, var(--cyan-softer) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 40% at 10% 90%, var(--paper-warm) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+
+  #scale-root::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.4 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/></svg>");
+    mix-blend-mode: multiply; opacity: 0.5;
+    pointer-events: none; z-index: 0;
+  }
+
+  .stage {
+    width: 1920px; height: 1080px;
+    display: flex; flex-direction: column;
+    position: relative; z-index: 1;
+  }
+
+  /* ── HEADER: 88px ── */
+  .header {
+    height: 88px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 60px;
+    border-bottom: 1px solid var(--rule);
+    position: relative; z-index: 2;
+  }
+
+  .header-logo { height: 52px; width: auto; }
+
+  .header-right {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .pulse {
+    width: 11px; height: 11px;
+    background: var(--cyan); border-radius: 50%; flex-shrink: 0;
+    animation: ping 2.4s ease-out infinite;
+  }
+
+  @keyframes ping {
+    0%   { box-shadow: 0 0 0 0 rgba(5,195,222,0.65); }
+    100% { box-shadow: 0 0 0 14px rgba(5,195,222,0); }
+  }
+
+  /* ── MAIN: flex:1 (992px), padded 22/60/16/60 ── */
+  .main {
+    flex: 1;
+    display: flex; flex-direction: column;
+    padding: 22px 60px 16px 60px;
+    gap: 16px;
+    position: relative; z-index: 2;
+  }
+
+  /* ── HERO: flex-shrink:0 ── */
+  .hero {
+    flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 7px;
+    animation: fadeUp 0.7s 0.1s both cubic-bezier(0.22,1,0.36,1);
+  }
+
+  /* 64px headline — big enough to read, small enough to budget */
+  .hero-headline {
+    font-family: 'Fraunces', serif;
+    font-size: 64px; font-weight: 700;
+    line-height: 1.0; letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .hero-headline em { font-style: italic; font-weight: 400; color: var(--cyan-dark); }
+
+  /* 20px subtext — very readable on a display at this canvas size */
+  .hero-sub {
+    font-size: 20px; font-weight: 400;
+    line-height: 1.5; color: var(--ink-soft);
+    max-width: 1000px;
+  }
+
+  .hero-sub strong { font-weight: 600; color: var(--ink); }
+
+  /* ── CARDS GRID: flex:1, takes all remaining space ── */
+  .content-grid {
+    flex: 1;
+    min-height: 0;        /* crucial: lets flex child shrink below content size */
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+    animation: fadeUp 0.7s 0.18s both cubic-bezier(0.22,1,0.36,1);
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 22px 26px 20px 30px;
+    display: flex; flex-direction: column;
+    gap: 14px;
+    position: relative;
+    box-shadow: 0 3px 20px rgba(26,37,48,0.06);
+    /* Cards fill the grid row height exactly */
+    min-height: 0;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 5px; border-radius: 14px 0 0 14px;
+  }
+
+  .card.cyan::before  { background: var(--cyan); }
+  .card.green::before { background: var(--green); }
+  .card.amber::before { background: var(--amber); }
+
+  .card-icon {
+    width: 48px; height: 48px; flex-shrink: 0;
+    border-radius: 50%;
+    display: grid; place-items: center;
+  }
+
+  .card.cyan  .card-icon { background: var(--cyan-soft);  color: var(--cyan-dark); }
+  .card.green .card-icon { background: var(--green-soft); color: var(--green); }
+  .card.amber .card-icon { background: var(--amber-soft); color: #c07800; }
+  .card-icon svg { width: 22px; height: 22px; }
+
+  .card-kicker {
+    flex-shrink: 0;
+    font-size: 14px; font-weight: 700;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .card-heading {
+    flex-shrink: 0;
+    font-family: 'Fraunces', serif;
+    font-size: 26px; font-weight: 600;
+    line-height: 1.15; letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  /* Body is flexible — shrinks if needed */
+  .card-body {
+    flex: 1; min-height: 0;
+    font-size: 17px; line-height: 1.6;
+    color: var(--ink-soft);
+    overflow: hidden;
+  }
+
+  .card-body strong { font-weight: 600; color: var(--ink); }
+
+  .card-body ul {
+    margin-top: 6px;
+    padding-left: 20px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+
+  .tag-list {
+    flex-shrink: 0;
+    display: flex; flex-wrap: wrap; gap: 7px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 13px; font-weight: 600; line-height: 1.4;
+  }
+
+  .tag.cyan  { background: var(--cyan-soft);  color: var(--cyan-dark); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+  .tag.amber { background: var(--amber-soft); color: #c07800; }
+
+  /* ── APPLY CARD ITEMS ── */
+  .apply-row {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+
+  .apply-item {
+    flex-shrink: 0;
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 14px 14px;
+    background: var(--amber-soft);
+    border-radius: 9px;
+  }
+
+  .apply-item .ico { color: #c07800; flex-shrink: 0; margin-top: 2px; }
+  .apply-item .ico svg { width: 16px; height: 16px; }
+
+  .apply-item .detail {
+    font-size: 16px; color: var(--ink-soft); line-height: 1.5;
+  }
+
+  .apply-item .detail strong { font-weight: 600; color: var(--ink); }
+
+  .apply-item.inperson {
+    flex-direction: column; gap: 8px; align-items: stretch;
+  }
+
+  .inperson-header {
+    display: flex; align-items: center; gap: 11px;
+  }
+
+  .inperson-header .ico { margin-top: 0; }
+
+  .inperson-header strong {
+    font-size: 16px; font-weight: 600; color: var(--ink);
+  }
+
+  .inperson-locations {
+    display: flex; flex-direction: column; gap: 6px;
+    padding-left: 27px;
+  }
+
+  .inperson-loc {
+    display: flex; align-items: baseline; gap: 10px;
+    font-size: 15px; color: var(--ink-soft); line-height: 1.4;
+  }
+
+  .inperson-loc .days {
+    font-weight: 700; color: var(--ink);
+    white-space: nowrap; flex-shrink: 0; min-width: 76px;
+  }
+
+  /* ── QR SECTION: flex-shrink:0, ~118px ── */
+  .qr-section {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 36px;
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--cyan-dark) 100%);
+    border-radius: 14px;
+    padding: 16px 40px;
+    color: #fff;
+    box-shadow: 0 6px 30px rgba(5,195,222,0.25);
+    animation: fadeUp 0.7s 0.26s both cubic-bezier(0.22,1,0.36,1);
+  }
+
+  .qr-left {
+    flex: 1; display: flex; flex-direction: column; gap: 11px;
+  }
+
+  .qr-eyebrow {
+    font-size: 14px; font-weight: 700;
+    letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.8;
+  }
+
+  .qr-heading {
+    font-family: 'Fraunces', serif;
+    font-size: 32px; font-weight: 600;
+    line-height: 1.1; letter-spacing: -0.01em;
+  }
+
+  .qr-desc {
+    font-size: 17px; opacity: 0.88; line-height: 1.45;
+    max-width: 700px;
+  }
+
+  .qr-url {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-top: 2px;
+    font-size: 16px; font-weight: 700; opacity: 0.92;
+  }
+
+  .qr-url svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .qr-divider {
+    width: 1px; background: rgba(255,255,255,0.3); align-self: stretch;
+  }
+
+  .qr-right {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px; flex-shrink: 0;
+  }
+
+  #qrcode-canvas {
+    display: block;
+    border-radius: 8px;
+  }
+
+  .qr-cta {
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.8;
+  }
+
+  /* ── FOOTER: 46px ── */
+  .footer {
+    height: 46px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 60px;
+    border-top: 1px solid var(--rule);
+    background: rgba(245,243,237,0.6);
+    position: relative; z-index: 2;
+  }
+
+  .footer-left {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px; font-weight: 700;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .footer-right {
+    font-size: 14px; font-weight: 500;
+    color: var(--ink-muted); letter-spacing: 0.04em;
+  }
+
+  .color-dots { display: inline-flex; gap: 6px; align-items: center; }
+  .color-dots span { width: 7px; height: 7px; border-radius: 50%; }
+  .color-dots span:nth-child(1) { background: var(--cyan); }
+  .color-dots span:nth-child(2) { background: var(--green); }
+  .color-dots span:nth-child(3) { background: var(--amber); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div id="scale-root">
+  <div class="stage">
+
+    <!-- HEADER -->
+    <header class="header">
+      <img class="header-logo"
+        src="https://raw.githubusercontent.com/reneordona/homelessservices/0f9c5a48e54f9193594de9d44eb5ae2e60a2f0bb/HSBlogo.png"
+        alt="Homeless Services Bureau">
+      <div class="header-right">
+        <div class="pulse"></div>
+        <span>Renter Aid Program</span>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-headline">Long Beach <em>Renter Aid Program</em></div>
+        <p class="hero-sub">
+          Facing a housing crisis? This program provides <strong>short-term financial assistance</strong>
+          to low-income renters at risk of losing their homes —
+          helping individuals and families stay housed and <strong>avoid homelessness.</strong>
+        </p>
+      </div>
+
+      <!-- 3-COLUMN CARDS -->
+      <div class="content-grid">
+
+        <!-- Card 1: What We Provide -->
+        <div class="card cyan">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <div class="card-kicker">About the Program</div>
+          <div class="card-heading">What We Provide</div>
+          <div class="card-body">
+            Payments are made <strong>directly to landlords or utility companies</strong> for fast, reliable relief.<br><br>
+            Participants may also be connected to <strong>food assistance, healthcare,</strong> and other essential services — support that goes beyond just rent.
+          </div>
+          <div class="tag-list">
+            <span class="tag cyan">Rent Relief</span>
+            <span class="tag cyan">Utilities</span>
+            <span class="tag cyan">Support Services</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Who Can Apply -->
+        <div class="card green">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <div class="card-kicker">Eligibility</div>
+          <div class="card-heading">Who Can Apply</div>
+          <div class="card-body">
+            You may qualify if you:
+            <ul>
+              <li>Live in <strong>rental housing in Long Beach</strong></li>
+              <li>Have household income at or below <strong>50% of Area Median Income</strong></li>
+              <li>Experienced an <strong>emergency in the past 12 months</strong> that threatens your housing</li>
+            </ul>
+            <br>
+            Priority is given to <strong>seniors (55+),</strong> those facing eviction, and households impacted by income loss or federal benefit changes.
+          </div>
+          <div class="tag-list">
+            <span class="tag green">Seniors 55+</span>
+            <span class="tag green">Eviction Risk</span>
+            <span class="tag green">Income Loss</span>
+          </div>
+        </div>
+
+        <!-- Card 3: How to Apply -->
+        <div class="card amber">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          <div class="card-kicker">How to Apply</div>
+          <div class="card-heading">3 Ways to Apply</div>
+          <div class="apply-row">
+
+            <div class="apply-item">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+              <div class="detail">
+                <strong>Online</strong> — Apply anytime via the city website.<br>
+                Available in English, Khmer, Spanish &amp; Tagalog.
+              </div>
+            </div>
+
+            <div class="apply-item inperson">
+              <div class="inperson-header">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                <strong>In-Person</strong>
+              </div>
+              <div class="inperson-locations">
+                <div class="inperson-loc">
+                  <span class="days">Mon – Thu</span>
+                  <span>Multi-Service Center — 1301 W. 12th St.</span>
+                </div>
+                <div class="inperson-loc">
+                  <span class="days">Friday</span>
+                  <span>Housing Authority (HACLB) — 1500 Hughes Way, Suite C-300</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="apply-item">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg></span>
+              <div class="detail">
+                <strong>Phone Assistance</strong> — (562) 570-4500<br>
+                Every Thursday, 9:00 a.m. – 5:00 p.m.
+              </div>
+            </div>
+
+          </div>
+          <div class="tag-list">
+            <span class="tag amber">Applications Open 5th – 12th Monthly</span>
+          </div>
+        </div>
+
+      </div><!-- .content-grid -->
+
+      <!-- QR BAR -->
+      <div class="qr-section">
+        <div class="qr-left">
+          <div class="qr-eyebrow">Get Full Details &amp; Apply Online</div>
+          <div class="qr-heading">Ready to get started?</div>
+          <div class="qr-desc">Scan the QR code or visit our website to apply, view full eligibility requirements, and access the application in your preferred language.</div>
+          <div class="qr-url">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            longbeach.gov/renteraid
+          </div>
+        </div>
+        <div class="qr-divider"></div>
+        <div class="qr-right">
+          <canvas id="qrcode-canvas"></canvas>
+          <div class="qr-cta">Scan to Apply</div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-left">
+        <div class="color-dots"><span></span><span></span><span></span></div>
+        <span>Homeless Services Bureau — City of Long Beach</span>
+      </div>
+      <div class="footer-right">HomelessServices@longbeach.gov</div>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+/* ── QR: render into offscreen div, copy canvas pixels to our canvas ── */
+(function () {
+  var SIZE = 150;
+  var canvas = document.getElementById('qrcode-canvas');
+  canvas.width = SIZE;
+  canvas.height = SIZE;
+  canvas.style.borderRadius = '8px';
+
+  var tmp = document.createElement('div');
+  tmp.style.cssText = 'position:absolute;left:-9999px;top:-9999px;';
+  document.body.appendChild(tmp);
+
+  new QRCode(tmp, {
+    text: 'https://www.longbeach.gov/homelessness/homeless-services/RenterAid/',
+    width: SIZE, height: SIZE,
+    colorDark: '#1a2530', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  function copyToCanvas() {
+    var src = tmp.querySelector('canvas');
+    if (src) {
+      canvas.getContext('2d').drawImage(src, 0, 0, SIZE, SIZE);
+      document.body.removeChild(tmp);
+      return;
+    }
+    var img = tmp.querySelector('img');
+    if (img && img.complete && img.naturalWidth) {
+      canvas.getContext('2d').drawImage(img, 0, 0, SIZE, SIZE);
+      document.body.removeChild(tmp);
+      return;
+    }
+    if (img) {
+      img.onload = function () {
+        canvas.getContext('2d').drawImage(img, 0, 0, SIZE, SIZE);
+        document.body.removeChild(tmp);
+      };
+    }
+  }
+
+  /* Give QRCode.js one frame to render */
+  requestAnimationFrame(function () {
+    setTimeout(copyToCanvas, 50);
+  });
+})();
+
+/* ── Scale 1920×1080 to fit any screen ── */
+function scaleToFit() {
+  var root = document.getElementById('scale-root');
+  var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  root.style.transform = 'scale(' + scale + ')';
+  root.style.left = Math.round((window.innerWidth  - 1920 * scale) / 2) + 'px';
+  root.style.top  = Math.round((window.innerHeight - 1080 * scale) / 2) + 'px';
+  document.body.style.background = '#fafaf7';
+}
+scaleToFit();
+window.addEventListener('resize', scaleToFit);
+</script>
+</body>
+</html>
