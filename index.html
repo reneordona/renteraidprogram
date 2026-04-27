@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Long Beach Renter Aid Program — HSB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -486,7 +486,7 @@
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
               <div class="detail">
                 <strong>Online</strong> — Apply anytime via the city website.<br>
-                Available in English, Khmer, Spanish &amp; Tagalog.
+                Available in Khmer, Spanish &amp; Tagalog.
               </div>
             </div>
 
@@ -531,7 +531,7 @@
           <div class="qr-desc">Scan the QR code or visit our website to apply, view full eligibility requirements, and access the application in your preferred language.</div>
           <div class="qr-url">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            longbeach.gov/renteraid
+            longbeach.gov/RenterAid
           </div>
         </div>
         <div class="qr-divider"></div>
@@ -605,13 +605,19 @@
 /* ── Scale 1920×1080 to fit any screen ── */
 function scaleToFit() {
   var root = document.getElementById('scale-root');
-  var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  /* Use the actual viewport — documentElement gives the most reliable value */
+  var vw = document.documentElement.clientWidth  || window.innerWidth;
+  var vh = document.documentElement.clientHeight || window.innerHeight;
+  var scale = Math.min(vw / 1920, vh / 1080);
   root.style.transform = 'scale(' + scale + ')';
-  root.style.left = Math.round((window.innerWidth  - 1920 * scale) / 2) + 'px';
-  root.style.top  = Math.round((window.innerHeight - 1080 * scale) / 2) + 'px';
+  root.style.left = Math.round((vw - 1920 * scale) / 2) + 'px';
+  root.style.top  = Math.round((vh - 1080 * scale) / 2) + 'px';
   document.body.style.background = '#fafaf7';
 }
-scaleToFit();
+
+/* Run on DOMContentLoaded, again on full load, and on any resize */
+document.addEventListener('DOMContentLoaded', scaleToFit);
+window.addEventListener('load', scaleToFit);
 window.addEventListener('resize', scaleToFit);
 </script>
 </body>
